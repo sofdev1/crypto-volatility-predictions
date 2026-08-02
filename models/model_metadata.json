@@ -1,0 +1,32 @@
+{
+  "best_model": "RandomForest",
+  "results": {
+    "LinearRegression": {
+      "rmse": 0.022515371819796844,
+      "mae": 0.015944264191978388,
+      "r2": 0.22847212306965836
+    },
+    "RandomForest": {
+      "rmse": 0.02165180043894401,
+      "mae": 0.015214406139337507,
+      "r2": 0.28652065119417447,
+      "best_params": {
+        "n_estimators": 100,
+        "min_samples_leaf": 1,
+        "max_features": 0.5,
+        "max_depth": 4
+      }
+    },
+    "GradientBoosting": {
+      "rmse": 0.02174314211242965,
+      "mae": 0.015513789905020807,
+      "r2": 0.2804880938638443,
+      "best_params": {
+        "subsample": 0.7,
+        "n_estimators": 200,
+        "max_depth": 3,
+        "learning_rate": 0.01
+      }
+    }
+  }
+}

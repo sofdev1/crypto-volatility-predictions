@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+venv/
+.venv/
+*.egg-info/
+.ipynb_checkpoints/
+.DS_Store
+
+# Uncomment if you don't want generated artifacts tracked in git:
+# data/raw/*.csv
+# data/processed/*.csv
+# models/*.joblib
