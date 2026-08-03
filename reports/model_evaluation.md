@@ -2,8 +2,8 @@
 
 | Model | RMSE | MAE | R2 |
 |---|---|---|---|
-| LinearRegression | 0.02252 | 0.01594 | 0.2285 |
-| RandomForest | 0.02165 | 0.01521 | 0.2865 |
-| GradientBoosting | 0.02174 | 0.01551 | 0.2805 |
+| LinearRegression | 0.07907 | 0.02678 | 0.0856 |
+| RandomForest | 0.07884 | 0.02466 | 0.0912 |
+| GradientBoosting | 0.07874 | 0.02437 | 0.0933 |
 
-**Selected model:** RandomForest (lowest RMSE on the time-based holdout set)
+**Selected model:** GradientBoosting (lowest RMSE on the time-based holdout set)

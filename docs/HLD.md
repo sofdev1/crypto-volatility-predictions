@@ -87,6 +87,8 @@ Streamlit app.
   chronological per coin.
 - **Reproducibility:** a fixed random seed is used for synthetic data
   generation and model training.
-- **Extensibility:** new coins or a new real dataset can be dropped into
-  `data/raw/crypto_data.csv` with no code changes, as long as the schema
-  (date, symbol, open, high, low, close, volume, market_cap) is respected.
+- **Extensibility:** the repo ships with the real 55-coin dataset at
+  `data/raw/crypto_data.csv`; it can be replaced with an updated export or
+  additional coins with no code changes — the loader auto-maps common
+  column-name variants (`crypto_name`, `marketCap`, etc.) onto the
+  canonical schema.

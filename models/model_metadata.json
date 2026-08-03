@@ -1,31 +1,31 @@
 {
-  "best_model": "RandomForest",
+  "best_model": "GradientBoosting",
   "results": {
     "LinearRegression": {
-      "rmse": 0.022515371819796844,
-      "mae": 0.015944264191978388,
-      "r2": 0.22847212306965836
+      "rmse": 0.07907408544486007,
+      "mae": 0.026777911625787867,
+      "r2": 0.08564848372180955
     },
     "RandomForest": {
-      "rmse": 0.02165180043894401,
-      "mae": 0.015214406139337507,
-      "r2": 0.28652065119417447,
+      "rmse": 0.07883534218039479,
+      "mae": 0.024656989371029656,
+      "r2": 0.09116143331231807,
       "best_params": {
-        "n_estimators": 100,
+        "n_estimators": 150,
         "min_samples_leaf": 1,
-        "max_features": 0.5,
-        "max_depth": 4
+        "max_features": "sqrt",
+        "max_depth": null
       }
     },
     "GradientBoosting": {
-      "rmse": 0.02174314211242965,
-      "mae": 0.015513789905020807,
-      "r2": 0.2804880938638443,
+      "rmse": 0.07874459336931446,
+      "mae": 0.024371438423494648,
+      "r2": 0.0932525905846866,
       "best_params": {
-        "subsample": 0.7,
+        "subsample": 0.85,
         "n_estimators": 200,
-        "max_depth": 3,
-        "learning_rate": 0.01
+        "max_depth": 4,
+        "learning_rate": 0.05
       }
     }
   }

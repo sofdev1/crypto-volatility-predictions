@@ -3,13 +3,19 @@
 
 ### 1. Module: `src/data_loader.py`
 - **`load_raw_data(path, force_synthetic=False)`**
-  - Reads `data/raw/crypto_data.csv` if present; validates required columns
-    `[date, symbol, open, high, low, close, volume, market_cap]`.
-  - If absent, calls `_generate_synthetic_data()` to build a reproducible
-    synthetic dataset (regime-switching volatility model across 8 coins,
-    2019–2024) and writes it to disk, so the rest of the pipeline is always
-    runnable out of the box. **To use real data**, drop a CSV with the same
-    schema at that path — the loader will use it automatically.
+  - Reads `data/raw/crypto_data.csv` (the real 55-coin, 2013–2022
+    Cryptocurrency Historical Prices dataset ships with this repo at that
+    path).
+  - Normalizes column names via `COLUMN_ALIASES` (e.g. `crypto_name` →
+    `symbol`, `marketCap` → `market_cap`) and drops stray index columns, so
+    the raw Kaggle-style export works with zero manual editing.
+  - Validates the resulting columns against
+    `[date, symbol, open, high, low, close, volume, market_cap]` and raises
+    a clear `ValueError` listing anything still missing.
+  - If the file is absent (e.g. a fresh clone without the data file), falls
+    back to `_generate_synthetic_data()` — a reproducible synthetic dataset
+    (regime-switching volatility model across 8 coins, 2019–2024) — so the
+    pipeline is always runnable.
 
 ### 2. Module: `src/preprocessing.py`
 - **`clean_data(df)`**

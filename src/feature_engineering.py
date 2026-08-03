@@ -112,6 +112,10 @@ def build_feature_dataset(df: pd.DataFrame) -> pd.DataFrame:
     df = add_rsi(df)
     df = add_liquidity_features(df)
     df = add_target(df)
+    # Ratio-based features (e.g. pct_change/division from a zero-volume or
+    # zero-market-cap day, which occurs in real early-history data) can
+    # produce +/-inf; treat those the same as missing values.
+    df = df.replace([np.inf, -np.inf], np.nan)
     df = df.dropna().reset_index(drop=True)
     return df
 

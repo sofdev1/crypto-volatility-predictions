@@ -56,5 +56,7 @@
   testable module with a single responsibility, runnable standalone
   (`python src/<module>.py`) or as part of the full pipeline.
 - **Swappable data source:** the pipeline is agnostic to whether
-  `data/raw/crypto_data.csv` is the real Kaggle dataset or the built-in
-  synthetic generator — same downstream code path either way.
+  `data/raw/crypto_data.csv` is the shipped real dataset, an updated
+  export, or the built-in synthetic generator fallback — same downstream
+  code path either way, with column-alias normalization handling common
+  schema variants automatically.

@@ -1,11 +1,11 @@
 # Exploratory Data Analysis Summary
-- Rows: 17,248
-- Symbols: 8
-- Date range: 2019-01-30 to 2024-12-24
+- Rows: 68,261
+- Symbols: 55
+- Date range: 2013-12-28 to 2022-09-12
 ## Descriptive statistics saved to reports/descriptive_stats.csv
 ## Top 5 features correlated with target volatility
-- daily_range_pct: 0.425
-- volatility_7d: 0.412
-- bb_width: 0.280
-- atr_14: 0.084
-- rsi_14: 0.023
+- bb_width: 0.362
+- volatility_7d: 0.355
+- daily_range_pct: 0.345
+- volume_to_marketcap: 0.090
+- rsi_14: 0.050

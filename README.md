@@ -35,17 +35,25 @@ crypto-volatility-prediction/
 ```
 
 ## Dataset
-Uses daily OHLCV + market-cap data for 50+ cryptocurrencies
-(schema: `date, symbol, open, high, low, close, volume, market_cap`).
+Uses the real **Cryptocurrency Historical Prices** dataset: daily OHLCV +
+market-cap data for 55 cryptocurrencies (Bitcoin, Ethereum, Litecoin, XRP,
+Dogecoin, Solana, Cardano, and 48 others), 2013-05-05 to 2022-10-23
+(~72,900 rows). It's already included at `data/raw/crypto_data.csv`.
 
-**To use the real dataset:** download the Cryptocurrency Historical Prices
-dataset and save it as `data/raw/crypto_data.csv` with the schema above
-before running the pipeline.
+Original columns (`open, high, low, close, volume, marketCap, timestamp,
+crypto_name, date`) are automatically mapped by `src/data_loader.py` onto
+the project's canonical schema (`date, symbol, open, high, low, close,
+volume, market_cap`) — no manual renaming needed.
 
-**No dataset yet?** No setup needed — `src/data_loader.py` automatically
-generates a realistic synthetic multi-coin dataset (regime-switching
-volatility model, 2019–2024) the first time you run the pipeline, so every
-step below works out of the box.
+**Want to swap in a different/updated dataset?** Just replace
+`data/raw/crypto_data.csv` with your CSV. The loader recognizes common
+column-name variants (`crypto_name`/`name`/`coin` → `symbol`,
+`marketCap`/`market_capitalization` → `market_cap`) automatically.
+
+**No dataset at all?** If `data/raw/crypto_data.csv` is missing,
+`src/data_loader.py` falls back to generating a realistic synthetic
+multi-coin dataset (regime-switching volatility model) so the pipeline
+always runs out of the box.
 
 ## Setup
 ```bash

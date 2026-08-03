@@ -51,8 +51,10 @@ def run_eda(df: pd.DataFrame, feature_cols, target_col):
     plt.savefig(os.path.join(FIG_DIR, "volatility_distribution.png"), dpi=120)
     plt.close()
 
-    # 4. Volatility over time (BTC as example, else first symbol)
-    example_symbol = "BTC" if "BTC" in df["symbol"].unique() else df["symbol"].unique()[0]
+    # 4. Volatility over time (Bitcoin as example, else first symbol)
+    preferred = ["Bitcoin", "BTC", "btc"]
+    symbols_available = df["symbol"].unique()
+    example_symbol = next((s for s in preferred if s in symbols_available), symbols_available[0])
     sub = df[df["symbol"] == example_symbol]
     plt.figure(figsize=(12, 5))
     plt.plot(sub["date"], sub[target_col])

@@ -3,15 +3,18 @@ data_loader.py
 ---------------
 Loads historical OHLCV + market-cap cryptocurrency data.
 
-Expected raw schema (matches the "Cryptocurrency Historical Prices" style
-Kaggle datasets used in this project):
+Canonical schema used throughout the pipeline:
     date, symbol, open, high, low, close, volume, market_cap
 
-Usage:
-    Place your real dataset (CSV) at: data/raw/crypto_data.csv
-    If that file is not found, this module generates a realistic synthetic
-    multi-coin OHLCV dataset so the rest of the pipeline can be developed
-    and tested end-to-end without the external download.
+This project ships with the real "Cryptocurrency Historical Prices" dataset
+at data/raw/crypto_data.csv (55 coins, 2013-2022). Its original column
+names (crypto_name, marketCap, timestamp, ...) are automatically mapped
+onto the canonical schema via COLUMN_ALIASES, so similarly-shaped
+downloads work without manual renaming.
+
+If data/raw/crypto_data.csv is ever missing (e.g. a fresh clone without
+the data file), this module falls back to generating a realistic synthetic
+multi-coin OHLCV dataset so the rest of the pipeline is always runnable.
 """
 
 import os
@@ -111,6 +114,19 @@ def _generate_synthetic_data(
     return full.sort_values(["symbol", "date"]).reset_index(drop=True)
 
 
+# Common alternate column names seen across Kaggle-style crypto datasets,
+# mapped onto our canonical schema so a variety of real downloads work
+# without any manual renaming.
+COLUMN_ALIASES = {
+    "crypto_name": "symbol",
+    "name": "symbol",
+    "coin": "symbol",
+    "ticker": "symbol",
+    "marketcap": "market_cap",
+    "market_capitalization": "market_cap",
+}
+
+
 def load_raw_data(path: str = RAW_DATA_PATH, force_synthetic: bool = False) -> pd.DataFrame:
     """
     Loads the raw dataset from disk if present; otherwise generates a
@@ -120,10 +136,19 @@ def load_raw_data(path: str = RAW_DATA_PATH, force_synthetic: bool = False) -> p
     if not force_synthetic and os.path.exists(path):
         df = pd.read_csv(path)
         df.columns = [c.strip().lower().replace(" ", "_") for c in df.columns]
+        df = df.rename(columns=COLUMN_ALIASES)
+
+        # Drop unnamed index columns and any extra columns we don't need
+        drop_cols = [c for c in df.columns if c.startswith("unnamed")]
+        df = df.drop(columns=drop_cols, errors="ignore")
+
         missing = set(REQUIRED_COLUMNS) - set(df.columns)
         if missing:
             raise ValueError(f"Dataset at {path} is missing required columns: {missing}")
-        df["date"] = pd.to_datetime(df["date"])
+
+        df["date"] = pd.to_datetime(df["date"], utc=True).dt.tz_localize(None)
+        df["symbol"] = df["symbol"].astype(str).str.strip()
+        df = df[REQUIRED_COLUMNS]
         return df
 
     print(f"[data_loader] No dataset found at '{path}'. Generating synthetic dataset instead.")

@@ -69,9 +69,22 @@ def main():
     X_train, y_train = train_scaled[FEATURE_COLUMNS], train_scaled[TARGET_COLUMN]
     X_test, y_test = test_scaled[FEATURE_COLUMNS], test_scaled[TARGET_COLUMN]
 
-    tscv = TimeSeriesSplit(n_splits=4)
+    tscv = TimeSeriesSplit(n_splits=3)
     results = {}
     fitted_models = {}
+
+    # For hyperparameter SEARCH only, use a time-ordered subsample of the
+    # training set (most recent N rows per symbol) to keep tuning fast on
+    # modest hardware. The winning hyperparameters are then refit on the
+    # FULL training set below, so the final model still sees all the data.
+    MAX_SEARCH_ROWS = 12000
+    if len(X_train) > MAX_SEARCH_ROWS:
+        search_idx = train_scaled.groupby("symbol").tail(
+            max(1, MAX_SEARCH_ROWS // train_scaled["symbol"].nunique())
+        ).index
+        X_search, y_search = X_train.loc[search_idx], y_train.loc[search_idx]
+    else:
+        X_search, y_search = X_train, y_train
 
     # --- 1. Linear Regression baseline ---
     print("Training Linear Regression (baseline)...")
@@ -81,9 +94,9 @@ def main():
     fitted_models["LinearRegression"] = lr
 
     # --- 2. Random Forest with hyperparameter tuning ---
-    print("Tuning Random Forest (RandomizedSearchCV, TimeSeriesSplit)...")
+    print(f"Tuning Random Forest on {len(X_search):,}-row subsample (RandomizedSearchCV, TimeSeriesSplit)...")
     rf_param_dist = {
-        "n_estimators": [100, 200, 300],
+        "n_estimators": [100, 150, 200],
         "max_depth": [4, 6, 8, 12, None],
         "min_samples_leaf": [1, 3, 5, 10],
         "max_features": ["sqrt", "log2", 0.5],
@@ -91,19 +104,21 @@ def main():
     rf_search = RandomizedSearchCV(
         RandomForestRegressor(random_state=42, n_jobs=-1),
         param_distributions=rf_param_dist,
-        n_iter=10, cv=tscv, scoring="neg_root_mean_squared_error",
+        n_iter=6, cv=tscv, scoring="neg_root_mean_squared_error",
         random_state=42, n_jobs=-1,
     )
-    rf_search.fit(X_train, y_train)
-    best_rf = rf_search.best_estimator_
+    rf_search.fit(X_search, y_search)
+    print("Refitting best Random Forest on the full training set...")
+    best_rf = RandomForestRegressor(random_state=42, n_jobs=-1, **rf_search.best_params_)
+    best_rf.fit(X_train, y_train)
     results["RandomForest"], _ = evaluate(best_rf, X_test, y_test)
     results["RandomForest"]["best_params"] = rf_search.best_params_
     fitted_models["RandomForest"] = best_rf
 
     # --- 3. Gradient Boosting with hyperparameter tuning ---
-    print("Tuning Gradient Boosting (RandomizedSearchCV, TimeSeriesSplit)...")
+    print(f"Tuning Gradient Boosting on {len(X_search):,}-row subsample (RandomizedSearchCV, TimeSeriesSplit)...")
     gb_param_dist = {
-        "n_estimators": [100, 200, 300],
+        "n_estimators": [100, 150, 200],
         "max_depth": [2, 3, 4, 5],
         "learning_rate": [0.01, 0.03, 0.05, 0.1],
         "subsample": [0.7, 0.85, 1.0],
@@ -111,11 +126,13 @@ def main():
     gb_search = RandomizedSearchCV(
         GradientBoostingRegressor(random_state=42),
         param_distributions=gb_param_dist,
-        n_iter=10, cv=tscv, scoring="neg_root_mean_squared_error",
+        n_iter=6, cv=tscv, scoring="neg_root_mean_squared_error",
         random_state=42, n_jobs=-1,
     )
-    gb_search.fit(X_train, y_train)
-    best_gb = gb_search.best_estimator_
+    gb_search.fit(X_search, y_search)
+    print("Refitting best Gradient Boosting on the full training set...")
+    best_gb = GradientBoostingRegressor(random_state=42, **gb_search.best_params_)
+    best_gb.fit(X_train, y_train)
     results["GradientBoosting"], _ = evaluate(best_gb, X_test, y_test)
     results["GradientBoosting"]["best_params"] = gb_search.best_params_
     fitted_models["GradientBoosting"] = best_gb
